@@ -32,7 +32,7 @@
 
   <link rel="stylesheet" href="css/os.css?v=20261023-4" />
   <link rel="stylesheet" href="css/immersive-polish.css?v=20261210-1" />
-  <link rel="stylesheet" href="css/3d-universe.css?v=20261212-1" />
+  <link rel="stylesheet" href="css/3d-universe.css?v=20261212-2" />
 </head>
 <body>
   <a class="skip-link" href="#vscodeWindow">Skip to portfolio content</a>
@@ -46,6 +46,11 @@
       <canvas id="universeCanvas" aria-label="Interactive 3D universe. Drag to rotate galaxies and select project planets."></canvas>
       <div class="universe-caption" aria-hidden="true"><span>✦</span> Each star is an experience. Planets are the projects built around it.</div>
       <div class="universe-ai-caption" aria-hidden="true">AI EVENT HORIZON <span>GPT · CLAUDE · GEMINI</span></div>
+      <div class="universe-zoom-controls" aria-label="Universe zoom controls">
+        <button id="universeZoomIn" type="button" aria-label="Zoom in" title="Zoom in">+</button>
+        <button id="universeZoomOut" type="button" aria-label="Zoom out" title="Zoom out">−</button>
+        <button id="universeZoomReset" type="button" aria-label="Reset zoom" title="Reset view">↺</button>
+      </div>
     </section>
 
     <!-- Boot overlay — plays once per session -->
@@ -367,6 +372,6 @@
   <script src="js/email-config.js?v=20261023-1" defer></script>
   <script src="js/ide.js?v=20261023-4" defer></script>
   <script src="js/dija.js?v=20261023-1" defer></script>
-  <script type="module" src="js/3d-universe.js?v=20261212-1"></script>
+  <script type="module" src="js/3d-universe.js?v=20261212-2"></script>
   </body>
 </html>
