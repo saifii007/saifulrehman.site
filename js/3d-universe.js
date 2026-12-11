@@ -13,7 +13,7 @@ import * as THREE from "https://cdn.jsdelivr.net/npm/three@0.185.0/build/three.m
   let dragging=false,moved=false,lastX=0,lastY=0,startX=0,startY=0;
   const cameraBase=new THREE.Vector3(0,13,39);
   let targetCameraDistance=41.1,currentCameraDistance=41.1;
-  const orbitPlanets=[],projectMeshes=[],galaxies=[],blackHoles=[];
+  const orbitPlanets=[],projectMeshes=[],blackHoles=[];
   const raycaster=new THREE.Raycaster(),pointer=new THREE.Vector2();
 
   const rand=(seed)=>{let x=Math.sin(seed*127.1+311.7)*43758.5453;return x-Math.floor(x);};
@@ -23,62 +23,6 @@ import * as THREE from "https://cdn.jsdelivr.net/npm/three@0.185.0/build/three.m
     g.addColorStop(0,"rgba(255,255,255,1)");g.addColorStop(.08,"rgba(255,239,204,.9)");g.addColorStop(.22,"rgba(255,160,104,.34)");g.addColorStop(.48,"rgba(153,105,255,.12)");g.addColorStop(1,"rgba(60,40,120,0)");
     x.fillStyle=g;x.fillRect(0,0,w,h);
   });
-  const nebulaTexture=canvasTexture((x,w,h)=>{
-    for(let i=0;i<18;i++){
-      const px=rand(i+1)*w,py=rand(i+44)*h,r=70+rand(i+99)*140;
-      const g=x.createRadialGradient(px,py,0,px,py,r);
-      const colors=["rgba(111,74,214,.18)","rgba(48,161,197,.14)","rgba(217,83,155,.13)","rgba(236,163,91,.12)"];
-      g.addColorStop(0,colors[i%4]);g.addColorStop(1,"rgba(8,6,20,0)");
-      x.fillStyle=g;x.fillRect(px-r,py-r,r*2,r*2);
-    }
-  });
-  function makeGalaxyTexture(seed,colors){
-    return canvasTexture((ctx,w,h)=>{
-      const cx=w/2,cy=h/2;
-      const core=ctx.createRadialGradient(cx,cy,2,cx,cy,w*.36);
-      core.addColorStop(0,"rgba(255,244,220,.95)");
-      core.addColorStop(.035,"rgba(255,220,190,.8)");
-      core.addColorStop(.12,"rgba(190,157,255,.34)");
-      core.addColorStop(.38,"rgba(95,128,255,.10)");
-      core.addColorStop(1,"rgba(0,0,0,0)");
-      ctx.fillStyle=core;ctx.fillRect(0,0,w,h);
-      ctx.save();ctx.translate(cx,cy);ctx.globalCompositeOperation="lighter";
-      const armCount=4+(seed%3),outer=w*.43;
-      for(let arm=0;arm<armCount;arm++){
-        const start=arm*Math.PI*2/armCount+seed*.31;
-        const path=new Path2D();
-        for(let k=0;k<=240;k++){
-          const u=k/240,r=10+u*outer,angle=start+u*5.9;
-          const x=Math.cos(angle)*r,y=Math.sin(angle)*r*.72;
-          if(k===0)path.moveTo(x,y);else path.lineTo(x,y);
-        }
-        const grad=ctx.createLinearGradient(0,0,Math.cos(start+5.9)*outer,Math.sin(start+5.9)*outer);
-        grad.addColorStop(0,"rgba(255,240,220,.0)");
-        grad.addColorStop(.18,colors[0]);
-        grad.addColorStop(.58,colors[1]);
-        grad.addColorStop(1,colors[2]);
-        ctx.strokeStyle=grad;ctx.lineCap="round";ctx.lineWidth=23;ctx.globalAlpha=.24;ctx.shadowColor=colors[1];ctx.shadowBlur=34;ctx.stroke(path);
-        ctx.lineWidth=8;ctx.globalAlpha=.34;ctx.shadowBlur=18;ctx.stroke(path);
-        ctx.lineWidth=2;ctx.globalAlpha=.55;ctx.shadowBlur=8;ctx.stroke(path);
-        // Dark dust lanes sit just inside the luminous arm and give the disc photographic depth.
-        ctx.save();ctx.translate(0,0);ctx.rotate(start);
-        ctx.beginPath();ctx.moveTo(18,0);ctx.bezierCurveTo(100,-22,210,-75,outer*.82,-outer*.20);
-        ctx.strokeStyle="rgba(5,6,18,.46)";ctx.lineWidth=13;ctx.globalAlpha=.36;ctx.shadowBlur=0;ctx.stroke();ctx.restore();
-      }
-      ctx.globalAlpha=1;ctx.shadowBlur=0;
-      for(let i=0;i<2100;i++){
-        const r=Math.sqrt(Math.random())*outer,a=Math.random()*Math.PI*2;
-        const x=Math.cos(a)*r,y=Math.sin(a)*r*.72;
-        const hot=Math.random()>.78;ctx.fillStyle=hot?"rgba(255,236,207,.9)":"rgba(175,205,255,.65)";
-        const size=hot?1.4+Math.random()*1.7:.45+Math.random()*1.1;
-        ctx.beginPath();ctx.arc(x,y,size,0,Math.PI*2);ctx.fill();
-      }
-      ctx.restore();
-    },1024,1024);
-  }
-  function sprite(texture,color,opacity=1,blend=THREE.AdditiveBlending){
-    return new THREE.Sprite(new THREE.SpriteMaterial({map:texture,color,transparent:true,opacity,depthWrite:false,blending:blend}));
-  }
   function makeStars(){
     const count=12500,positions=new Float32Array(count*3),colors=new Float32Array(count*3),sizes=new Float32Array(count);
     const tones=[new THREE.Color(0xffffff),new THREE.Color(0x9cbcff),new THREE.Color(0x79e7ff),new THREE.Color(0xffc8df),new THREE.Color(0xffd48a),new THREE.Color(0xb6a0ff)];
@@ -94,126 +38,6 @@ import * as THREE from "https://cdn.jsdelivr.net/npm/three@0.185.0/build/three.m
       fragmentShader:`varying vec3 vColor; void main(){float d=length(gl_PointCoord-.5);float a=1.0-smoothstep(.08,.5,d);gl_FragColor=vec4(vColor,a*.9);}`
     });
     stars=new THREE.Points(geo,mat);scene.add(stars);
-  }
-  function makeGalaxy({name,position,scale=1,tilt=1.05,arms=4,seed=1,kind="spiral",colors=[0xffd8a0,0x9eb7e8,0x78bfe8],count=9000}){
-    const edgeOn=kind==="edge";
-    const group=new THREE.Group();
-    group.position.copy(position);
-    group.scale.setScalar(scale);
-    // Spiral systems face the camera enough to reveal their arms; edge-on systems
-    // are deliberately tilted almost into the viewing plane.
-    group.rotation.set(edgeOn?.055:tilt,seed*.37,edgeOn?.025:.08*seed);
-    world.add(group);
-
-    const positions=new Float32Array(count*3);
-    const cols=new Float32Array(count*3);
-    const sizes=new Float32Array(count);
-    const coreColor=new THREE.Color(colors[0]);
-    const armColor=new THREE.Color(colors[1]);
-    const outerColor=new THREE.Color(colors[2]);
-    const maxR=edgeOn?7.4:7.0;
-    const pitch=.29;
-
-    for(let i=0;i<count;i++){
-      let x=0,z=0,r=0;
-      const isCore=Math.random()<(edgeOn?.30:.24);
-      if(isCore){
-        // A compact, dense, warm central bulge.
-        r=Math.pow(Math.random(),2.25)*(edgeOn?2.4:2.2);
-        const a=Math.random()*Math.PI*2;
-        x=Math.cos(a)*r;
-        z=Math.sin(a)*r*(edgeOn?.72:1);
-      }else if(edgeOn){
-        // Edge-on disc: long, thin stellar plane with a concentrated central bulge.
-        x=(Math.random()*2-1)*maxR;
-        const radial=Math.sqrt(Math.max(0,1-(x/maxR)*(x/maxR)));
-        z=(Math.random()-.5)*(.28+radial*.62);
-      }else{
-        // Logarithmic spiral arms with natural scatter, rather than painted neon strokes.
-        r=1.15+Math.sqrt(Math.random())*(maxR-1.15);
-        const arm=Math.floor(Math.random()*arms);
-        const base=arm*Math.PI*2/arms;
-        const angle=base+Math.log(r/1.15)/Math.tan(pitch)+(Math.random()-.5)*(.12+r*.025);
-        x=Math.cos(angle)*r;
-        z=Math.sin(angle)*r;
-      }
-      const thickness=edgeOn?.045:.055+r*.009;
-      const y=(Math.random()-.5)*thickness;
-      positions.set([x,y,z],i*3);
-
-      const radial=clamp(Math.sqrt(x*x+z*z)/maxR,0,1);
-      const color=isCore
-        ? coreColor.clone().lerp(new THREE.Color(0xffe8c2),Math.random()*.28)
-        : armColor.clone().lerp(outerColor,radial*.58).lerp(coreColor,Math.max(0,1-radial*2.4)*.25);
-      const brightness=isCore?.78+Math.random()*.32:.52+Math.random()*.48;
-      cols.set([color.r*brightness,color.g*brightness,color.b*brightness],i*3);
-      sizes[i]=isCore?.65+Math.random()*.8:.38+Math.random()*.62;
-    }
-
-    const geo=new THREE.BufferGeometry();
-    geo.setAttribute("position",new THREE.BufferAttribute(positions,3));
-    geo.setAttribute("color",new THREE.BufferAttribute(cols,3));
-    geo.setAttribute("aSize",new THREE.BufferAttribute(sizes,1));
-    const mat=new THREE.ShaderMaterial({
-      transparent:true,depthWrite:false,vertexColors:true,blending:THREE.NormalBlending,
-      vertexShader:`attribute float aSize;varying vec3 vColor;void main(){vColor=color;vec4 mv=modelViewMatrix*vec4(position,1.);gl_PointSize=aSize*(190.0/-mv.z);gl_Position=projectionMatrix*mv;}`,
-      fragmentShader:`varying vec3 vColor;void main(){float d=length(gl_PointCoord-.5);float alpha=1.-smoothstep(.12,.5,d);gl_FragColor=vec4(vColor,alpha*.92);}`
-    });
-    group.add(new THREE.Points(geo,mat));
-
-    if(edgeOn){
-      // The dark equatorial dust band is a real 3D strip, not a glow effect.
-      const lane=new THREE.Mesh(
-        new THREE.BoxGeometry(14.2,.12,.34),
-        new THREE.MeshBasicMaterial({color:0x080a12,transparent:true,opacity:.88,depthWrite:false})
-      );
-      lane.position.set(0,.015,0);
-      group.add(lane);
-      const bulge=new THREE.Mesh(
-        new THREE.SphereGeometry(1,32,24),
-        new THREE.MeshBasicMaterial({color:0xffd7a0,transparent:true,opacity:.7})
-      );
-      bulge.scale.set(1.75,.36,.72);
-      group.add(bulge);
-      const rim=new THREE.Mesh(
-        new THREE.TorusGeometry(2.05,.035,8,120),
-        new THREE.MeshBasicMaterial({color:0xd9c5a4,transparent:true,opacity:.24})
-      );
-      rim.scale.set(1,.22,.48);
-      group.add(rim);
-    }else{
-      // Curved dust lanes follow the inner edge of each logarithmic arm.
-      for(let arm=0;arm<arms;arm++){
-        const vertices=[];
-        const steps=120;
-        for(let n=0;n<=steps;n++){
-          const u=n/steps,r=1.35+u*(maxR-1.35);
-          const a=arm*Math.PI*2/arms+Math.log(r/1.15)/Math.tan(pitch)-.105;
-          const x=Math.cos(a)*r,z=Math.sin(a)*r;
-          const tx=-Math.sin(a),tz=Math.cos(a);
-          const halfWidth=.025+r*.012;
-          vertices.push(x-tx*halfWidth,-.018,z-tz*halfWidth,x+tx*halfWidth,-.018,z+tz*halfWidth);
-        }
-        const indices=[];
-        for(let n=0;n<steps;n++){const q=n*2;indices.push(q,q+1,q+2,q+1,q+3,q+2);}
-        const dustGeo=new THREE.BufferGeometry();
-        dustGeo.setAttribute("position",new THREE.Float32BufferAttribute(vertices,3));
-        dustGeo.setIndex(indices);
-        dustGeo.computeVertexNormals();
-        const dust=new THREE.Mesh(dustGeo,new THREE.MeshBasicMaterial({color:0x090b13,transparent:true,opacity:.62,side:THREE.DoubleSide,depthWrite:false}));
-        group.add(dust);
-      }
-      const bulge=new THREE.Mesh(
-        new THREE.SphereGeometry(1,40,32),
-        new THREE.MeshBasicMaterial({color:0xffdfb1,transparent:true,opacity:.72})
-      );
-      bulge.scale.set(1.18,.48,1.18);
-      group.add(bulge);
-    }
-
-    group.userData.spin=(seed%2?1:-1)*(.000045+seed*.000012);
-    galaxies.push(group);
-    return group;
   }
   function makePlanetTexture(color,index){
     return canvasTexture((ctx,w,h)=>{
@@ -279,16 +103,7 @@ import * as THREE from "https://cdn.jsdelivr.net/npm/three@0.185.0/build/three.m
     const fill=new THREE.PointLight(0x6d8dff,125,95,1.8);fill.position.set(-20,12,18);scene.add(fill);
     const pink=new THREE.PointLight(0xe47bce,105,90,1.8);pink.position.set(20,-8,-18);scene.add(pink);
     makeStars();
-    // Distant nebula sheets add depth and color without obscuring the desktop.
-    for(let i=0;i<8;i++){const n=sprite(nebulaTexture,[0x7763d9,0x438fb9,0xb45d9d,0xc38d64][i%4],.32);n.position.set((rand(i+1)-.5)*65,(rand(i+30)-.5)*30,-28-i*5);n.scale.set(28+rand(i+5)*20,15+rand(i+7)*13,1);scene.add(n);}
-    // A large, clearly visible Milky-Way-style galaxy plus distinct companion galaxies.
-    makeGalaxy({name:"MILKY WAY",position:new THREE.Vector3(-10,5,-13),scale:1.28,tilt:1.08,arms:4,seed:2,kind:"spiral",colors:[0xffdfb2,0xb8c9e8,0x76b9e8],count:10500});
-    makeGalaxy({name:"ANDROMEDA",position:new THREE.Vector3(16,8,-19),scale:1.02,tilt:.06,arms:4,seed:3,kind:"edge",colors:[0xffdfbd,0xc4c9d5,0x9eb8d8],count:7800});
-    makeGalaxy({name:"PINWHEEL",position:new THREE.Vector3(-23,-8,-24),scale:.82,tilt:1.16,arms:5,seed:4,kind:"spiral",colors:[0xffdfbd,0xaec4e8,0x73c6e6],count:7200});
-    makeGalaxy({name:"SOMBRERO",position:new THREE.Vector3(24,-9,-8),scale:.78,tilt:.035,arms:4,seed:5,kind:"edge",colors:[0xffdfbd,0xc5cbd8,0x8daed0],count:4800});
-    makeGalaxy({name:"WHIRLPOOL",position:new THREE.Vector3(-3,13,-31),scale:.72,tilt:1.02,arms:4,seed:6,kind:"spiral",colors:[0xffe0bd,0xb7c8e8,0x80c8e8],count:4200});
-    makeGalaxy({name:"CENTAURUS",position:new THREE.Vector3(7,-14,-20),scale:.62,tilt:.08,arms:4,seed:7,kind:"edge",colors:[0xffdfbd,0xc4cad8,0x91b5d9],count:3400});
-    const sun=makeSolarSystem();
+    const sun=makeSolarSystem();    const sun=makeSolarSystem();
     makeBlackHole(new THREE.Vector3(17,2,3),"GPT",0xffa45c);
     makeBlackHole(new THREE.Vector3(-17,-4,4),"CLAUDE",0x9b82ff);
     makeBlackHole(new THREE.Vector3(1,9,-10),"GEMINI",0x48d9e9);
@@ -308,7 +123,6 @@ import * as THREE from "https://cdn.jsdelivr.net/npm/three@0.185.0/build/three.m
       currentCameraDistance+=(targetCameraDistance-currentCameraDistance)*.12;
       camera.position.copy(cameraBase).multiplyScalar(currentCameraDistance/41.1);
       camera.lookAt(0,0,0);
-      galaxies.forEach(g=>g.rotation.y+=g.userData.spin);
       orbitPlanets.forEach((p,i)=>{const a=p.angle+t*p.speed;p.holder.position.set(Math.cos(a)*p.radius,Math.sin(a*.7)*.22,Math.sin(a)*p.radius);p.holder.children[0].rotation.y+=.0025;});
       blackHoles.forEach((h,i)=>{h.disk.material.uniforms.uTime.value=t;h.group.rotation.y+=i%2?.0012:-.001;h.disk2.rotation.z+=.0018;});
       if(sceneObjects?.sun)sceneObjects.sun.children[0].rotation.y+=.001;
