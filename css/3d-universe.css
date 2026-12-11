@@ -54,3 +54,18 @@
 .dija-quick-prompts button:hover{background:rgba(124,85,232,.28);border-color:rgba(190,166,255,.7);transform:translateY(-1px)}
 .dija-quick-prompts button:focus-visible{outline:2px solid #bba4ff;outline-offset:2px}
 @media(max-width:560px){.dija-quick-prompts{gap:6px}.dija-quick-prompts button{font-size:10px;padding:8px 10px}}
+
+
+/* Full-height desktop viewport with a taskbar that fits exactly below it. */
+.desktop{height:calc(100dvh - var(--taskbar-h) - 8px);min-height:0}
+@supports not (height:100dvh){.desktop{height:calc(100vh - var(--taskbar-h) - 8px)}}
+
+/* Chat and app panels own their scroll gestures; never pass them to the 3D camera. */
+.dija-alert,.dija-chat,.dija-chat-messages,.dija-carousel,.dija-carousel-body,
+.dija-panel,.project-drawer,.project-drawer-scroll,.ide-window,.browser-preview-window{
+  overscroll-behavior:contain;
+}
+.dija-chat{min-height:0}
+.dija-chat-messages{min-height:0;flex:1 1 0;overflow-y:auto;overscroll-behavior-y:contain;touch-action:pan-y;-webkit-overflow-scrolling:touch}
+.dija-chat-message,.dija-quick-prompts{flex-shrink:0}
+.dija-carousel-body,.dija-panel,.project-drawer-scroll{overflow-y:auto;overscroll-behavior-y:contain;touch-action:pan-y;-webkit-overflow-scrolling:touch}
