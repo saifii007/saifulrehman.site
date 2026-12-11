@@ -8,3 +8,9 @@
 .universe-ai-caption span{display:block;margin-top:3px;color:rgba(126,220,237,.8);letter-spacing:.25em}
 @media(max-width:760px){.universe-caption{right:10px;bottom:10px;max-width:220px;font-size:8px;padding:7px 9px}.universe-ai-caption{top:8px;font-size:7px}}
 @media(prefers-reduced-motion:reduce){#universeCanvas{cursor:default}}
+
+.universe-zoom-controls{position:absolute;left:24px;bottom:22px;display:flex;gap:7px;z-index:4;pointer-events:auto}
+.universe-zoom-controls button{width:35px;height:35px;border:1px solid rgba(193,174,255,.32);border-radius:11px;background:rgba(12,10,25,.72);color:#eee8ff;font:600 20px/1 Inter,system-ui,sans-serif;cursor:pointer;backdrop-filter:blur(12px);box-shadow:0 5px 18px rgba(0,0,0,.22);transition:background .2s,border-color .2s,transform .2s}
+.universe-zoom-controls button:hover{background:rgba(113,73,218,.55);border-color:rgba(177,145,255,.8);transform:translateY(-2px)}
+.universe-zoom-controls button:focus-visible{outline:2px solid #9c7bff;outline-offset:2px}
+@media(max-width:760px){.universe-zoom-controls{left:10px;bottom:10px}.universe-zoom-controls button{width:31px;height:31px}}
