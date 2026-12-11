@@ -780,3 +780,5 @@ const EXPLORER_TOPICS = {
     target: "#intro"
   }
 };
+
+window.PORTFOLIO_PROJECTS = PROJECTS;
