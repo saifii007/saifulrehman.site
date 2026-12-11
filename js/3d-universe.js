@@ -10,7 +10,7 @@ import * as THREE from "https://cdn.jsdelivr.net/npm/three@0.185.0/build/three.m
   const clamp=(v,a,b)=>Math.max(a,Math.min(b,v));
   const palette=[0x9c7bff,0x46d9e9,0xff83b8,0x65a7ff,0xffc45d,0x8ce5c5,0xc48cff,0x7cc9ff,0xff9d79,0x9c9cff,0x52dbc1,0xe7a3ff];
   let renderer,scene,camera,world,stars,clock=new THREE.Clock(),frame=0;
-  let dragging=false,moved=false,lastX=0,lastY=0,startX=0,startY=0,zoom=1;
+  let dragging=false,moved=false,lastX=0,lastY=0,startX=0,startY=0;\n  const cameraBase=new THREE.Vector3(0,13,39);\n  let targetCameraDistance=41.1,currentCameraDistance=41.1;
   const orbitPlanets=[],projectMeshes=[],galaxies=[],blackHoles=[];
   const raycaster=new THREE.Raycaster(),pointer=new THREE.Vector2();
 
@@ -143,7 +143,7 @@ import * as THREE from "https://cdn.jsdelivr.net/npm/three@0.185.0/build/three.m
     renderer=new THREE.WebGLRenderer({canvas,alpha:true,antialias:true,powerPreference:"high-performance"});
     renderer.setPixelRatio(Math.min(window.devicePixelRatio||1,1.5));renderer.setSize(desktop.clientWidth,desktop.clientHeight,false);renderer.outputColorSpace=THREE.SRGBColorSpace;renderer.toneMapping=THREE.ACESFilmicToneMapping;renderer.toneMappingExposure=1.28;
     scene=new THREE.Scene();scene.fog=new THREE.FogExp2(0x070611,.0015);
-    camera=new THREE.PerspectiveCamera(47,desktop.clientWidth/Math.max(1,desktop.clientHeight),.1,300);camera.position.set(0,13,39);camera.lookAt(0,0,0);
+    camera=new THREE.PerspectiveCamera(47,desktop.clientWidth/Math.max(1,desktop.clientHeight),.1,300);camera.position.copy(cameraBase);camera.lookAt(0,0,0);
     world=new THREE.Group();world.rotation.x=-.13;scene.add(world);
     scene.add(new THREE.AmbientLight(0x7774aa,1.0));
     const fill=new THREE.PointLight(0x6d8dff,125,95,1.8);fill.position.set(-20,12,18);scene.add(fill);
@@ -174,7 +174,7 @@ import * as THREE from "https://cdn.jsdelivr.net/npm/three@0.185.0/build/three.m
   function animate(){
     frame=requestAnimationFrame(animate);const t=clock.getElapsedTime();
     if(!reduced){
-      stars.rotation.y+=.000012;
+      stars.rotation.y+=.000012;\n      currentCameraDistance+=(targetCameraDistance-currentCameraDistance)*.12;\n      camera.position.copy(cameraBase).multiplyScalar(currentCameraDistance/41.1);\n      camera.lookAt(0,0,0);
       galaxies.forEach(g=>g.rotation.y+=g.userData.spin);
       orbitPlanets.forEach((p,i)=>{const a=p.angle+t*p.speed;p.holder.position.set(Math.cos(a)*p.radius,Math.sin(a*.7)*.22,Math.sin(a)*p.radius);p.holder.children[0].rotation.y+=.0025;});
       blackHoles.forEach((h,i)=>{h.disk.material.uniforms.uTime.value=t;h.group.rotation.y+=i%2?.0012:-.001;h.disk2.rotation.z+=.0018;});
@@ -189,6 +189,22 @@ import * as THREE from "https://cdn.jsdelivr.net/npm/three@0.185.0/build/three.m
   canvas.addEventListener("pointermove",e=>{if(!dragging)return;const dx=e.clientX-lastX,dy=e.clientY-lastY;if(Math.abs(e.clientX-startX)+Math.abs(e.clientY-startY)>4)moved=true;world.rotation.y+=dx*.0026;world.rotation.x=clamp(world.rotation.x+dy*.0014,-.48,.35);lastX=e.clientX;lastY=e.clientY;});
   canvas.addEventListener("pointerup",e=>{if(!dragging)return;dragging=false;if(!moved)selectProject(e);});
   canvas.addEventListener("pointercancel",()=>dragging=false);
-  canvas.addEventListener("wheel",e=>{e.preventDefault();zoom=clamp(zoom+Math.sign(e.deltaY)*.045,.72,1.6);camera.position.set(0,13/zoom,39/zoom);camera.lookAt(0,0,0);},{passive:false});
+  // Listen on the desktop container in capture phase: icon/window overlays can otherwise swallow wheel input.
+  function zoomBy(delta){
+    targetCameraDistance=clamp(targetCameraDistance*Math.exp(delta),18,78);
+  }
+  desktop.addEventListener("wheel",e=>{
+    if(!e.target.closest(".desktop-icon,.taskbar,.window,.start-menu")){e.preventDefault();zoomBy(e.deltaY*.00135);}
+  },{passive:false,capture:true});
+  const zoomIn=document.getElementById("universeZoomIn"),zoomOut=document.getElementById("universeZoomOut"),zoomReset=document.getElementById("universeZoomReset");
+  zoomIn?.addEventListener("click",()=>zoomBy(-.22));
+  zoomOut?.addEventListener("click",()=>zoomBy(.22));
+  zoomReset?.addEventListener("click",()=>{targetCameraDistance=41.1;world.rotation.set(-.13,0,0);});
+  document.addEventListener("keydown",e=>{
+    if(e.target.matches("input,textarea,[contenteditable=true]"))return;
+    if(e.key==="+"||e.key==="=")zoomBy(-.18);
+    if(e.key==="-")zoomBy(.18);
+    if(e.key==="0")targetCameraDistance=41.1;
+  });
   document.addEventListener("visibilitychange",()=>{if(document.hidden)cancelAnimationFrame(frame);else if(!reduced)animate();});
 })();
