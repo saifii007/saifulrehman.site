@@ -90,19 +90,26 @@
     <div class="dija-backdrop" id="dijaBackdrop" hidden></div>
     <div class="dija-alert" id="dijaAlert" role="dialog" aria-label="DIJA assistant">
       <div class="dija-alert-controls">
+        <div class="dija-chat-brand">
+          <img src="assets/images/avatar.jpeg" alt="Saif Ul Rehman" />
+          <span><strong>DIJA</strong><small>Saif’s portfolio assistant</small></span>
+        </div>
         <button type="button" class="dija-alert-min" id="dijaAlertMin" aria-label="Minimize">─</button>
         <button type="button" class="dija-alert-close" id="dijaAlertClose" aria-label="Dismiss">×</button>
       </div>
       <section class="dija-chat" aria-label="Chat with DIJA">
         <div class="dija-chat-messages" id="dijaChatMessages" role="log" aria-live="polite">
           <div class="dija-chat-message assistant dija-intro-message">
-            <img class="dija-intro-portrait" src="assets/images/avatar.jpeg" alt="Saif Ul Rehman" />
-            <div class="dija-intro-copy">
-              <p class="dija-intro-eyebrow">SOFTWARE ENGINEER · .NET · ANGULAR · AI</p>
-              <h1>Hi, I’m <span>Saif Ul Rehman.</span></h1>
-              <p>I build thoughtful software, scalable platforms, and AI-powered experiences.</p>
-              <p class="dija-intro-prompt">I’m DIJA. Ask me about Saif’s projects, experience, skills, or how to get in touch.</p>
-            </div>
+            <p><strong>Hi, I’m Saif Ul Rehman.</strong></p>
+            <p>I’m a Software Engineer working with .NET, Angular, and AI. I build thoughtful software, scalable platforms, and AI-powered experiences.</p>
+            <p>I’m DIJA, Saif’s portfolio assistant. Ask me about his work, or choose a quick question below.</p>
+          </div>
+          <div class="dija-quick-prompts" aria-label="Suggested questions">
+            <button type="button" data-prompt="Show me Saif’s resume and professional summary.">📄 Resume</button>
+            <button type="button" data-prompt="Show me Saif’s projects and explain the main ones.">🚀 Projects</button>
+            <button type="button" data-prompt="Tell me about Saif’s professional experience.">💼 Experience</button>
+            <button type="button" data-prompt="What are Saif’s main skills and technologies?">🧩 Skills</button>
+            <button type="button" data-prompt="How can I contact Saif or discuss an opportunity?">✉️ Contact</button>
           </div>
         </div>
         <form class="dija-chat-form" id="dijaChatForm">
