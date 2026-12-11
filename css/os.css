@@ -3429,3 +3429,8 @@ button.win-dot-red:hover {
 .contact-form-honeypot { position:absolute!important; width:1px!important; height:1px!important; padding:0!important; margin:-1px!important; overflow:hidden!important; clip:rect(0,0,0,0)!important; white-space:nowrap!important; border:0!important; }
 .contact-form-direct { display:flex; justify-content:space-between; flex-wrap:wrap; gap:.5rem; margin-top:1.25rem; padding-top:1rem; border-top:1px solid #2c3040; color:#9ca5b8; font-size:.78rem; }
 @media(max-width:560px) { .contact-form-page { padding:.8rem; } .contact-form-direct { flex-direction:column; } }
+
+/* DIJA stays readable while letting the desktop image show through. */
+.dija-alert{background:rgba(12,10,24,.34)!important;border-color:rgba(196,181,253,.24)!important;backdrop-filter:blur(9px)!important;-webkit-backdrop-filter:blur(9px)!important;box-shadow:0 18px 60px rgba(0,0,0,.24)!important}
+.dija-chat-message.assistant{background:rgba(26,22,42,.30)!important;border-color:rgba(196,181,253,.18)!important}
+.dija-chat-form{background:rgba(8,7,18,.38)!important;border-color:rgba(196,181,253,.2)!important}
