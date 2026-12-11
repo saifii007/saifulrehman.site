@@ -24,24 +24,7 @@
     }
   }
 
-  /* ---------------- Fullscreen on load ----------------
-     Browsers block requestFullscreen() unless it's called inside a real
-     user gesture — a page can never force itself fullscreen with zero
-     interaction. So: try once immediately (succeeds only in embedded/kiosk
-     contexts that already grant it), and otherwise arm a one-time listener
-     that goes fullscreen on the visitor's very first click/key/tap
-     anywhere, so it happens as early as possible without extra UI. */
-  function goFullscreen() {
-    const el = document.documentElement;
-    if (document.fullscreenElement || !el.requestFullscreen) return;
-    el.requestFullscreen().catch(() => {});
-  }
-  goFullscreen();
-  ["pointerdown", "keydown"].forEach((evt) => {
-    document.addEventListener(evt, goFullscreen, { once: true, passive: true });
-  });
-
-  /* ---------------- Fullscreen taskbar toggle ---------------- */
+  /* Fullscreen is entered only from the explicit taskbar control below. */\n  /* ---------------- Fullscreen taskbar toggle ---------------- */
   const trayFullscreen = document.getElementById("trayFullscreen");
   const fsExpandIcon = trayFullscreen ? trayFullscreen.querySelector(".tray-fs-expand") : null;
   const fsCompressIcon = trayFullscreen ? trayFullscreen.querySelector(".tray-fs-compress") : null;
