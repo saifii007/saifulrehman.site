@@ -3455,3 +3455,25 @@ button.win-dot-red:hover {
 .dija-quick-prompts button:hover{background:rgba(124,85,232,.28);border-color:rgba(190,166,255,.7);transform:translateY(-1px)}
 .dija-quick-prompts button:focus-visible{outline:2px solid #bba4ff;outline-offset:2px}
 @media(max-width:560px){.dija-chat-brand img{width:34px;height:34px}.dija-quick-prompts{gap:6px}.dija-quick-prompts button{font-size:10px;padding:8px 10px}}
+
+
+/* DIJA local-first answer actions */
+.dija-chat-message.assistant { white-space:pre-wrap; }
+.dija-chat-copy { white-space:pre-wrap; overflow-wrap:anywhere; }
+.dija-chat-actions { display:flex; flex-wrap:wrap; gap:7px; margin-top:11px; }
+.dija-chat-action {
+  display:inline-flex; align-items:center; justify-content:center; min-height:30px;
+  padding:6px 10px; border:1px solid rgba(167,139,250,.32); border-radius:999px;
+  color:#e9e4ff; background:rgba(124,85,232,.14); font:inherit; font-size:.72rem;
+  line-height:1.25; text-decoration:none; cursor:pointer;
+  transition:background .16s ease,border-color .16s ease,transform .16s ease;
+}
+.dija-chat-action:hover,.dija-chat-action:focus-visible {
+  color:#fff; background:rgba(124,85,232,.3); border-color:rgba(167,139,250,.72);
+  transform:translateY(-1px); outline:none;
+}
+.dija-chat-action:focus-visible { box-shadow:0 0 0 2px rgba(167,139,250,.25); }
+.dija-chat-message.assistant { max-width:100%; }
+@media (prefers-reduced-motion:reduce) {
+  .dija-chat-action { transition:none; }
+}

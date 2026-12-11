@@ -43,36 +43,142 @@
   setTimeout(startGreeting, prefersReducedMotion ? 300 : 2050);
 
 
-  /* ---------------- DIJA chat: public free AI with local fallback ---------------- */
+  /* ---------------- DIJA chat: local-first, portfolio-grounded ---------------- */
   function installQuestionBox() {
     const form = document.getElementById("dijaChatForm");
     const input = document.getElementById("dijaChatInput");
     const messages = document.getElementById("dijaChatMessages");
     if (!form || !input || !messages || form.dataset.ready) return;
     form.dataset.ready = "true";
-    const history = [];
-    const addMessage = (role, text) => {
+    const quickQuestions = [
+      ["📄 Resume", "Show me Saif's resume and professional summary."],
+      ["🚀 Projects", "What projects has Saif built?"],
+      ["💼 Experience", "Tell me about Saif's professional experience."],
+      ["🧩 Skills", "What are Saif's main skills and technologies?"],
+      ["✉️ Contact", "How can I contact Saif?"]
+    ];
+
+    function addMessage(role, text) {
       const node = document.createElement("div");
       node.className = "dija-chat-message " + role;
-      node.textContent = text;
+      const copy = document.createElement("div");
+      copy.className = "dija-chat-copy";
+      copy.textContent = text;
+      node.appendChild(copy);
       messages.appendChild(node);
       messages.scrollTop = messages.scrollHeight;
       return node;
-    };
-    const systemContext = () => {
-      const projects = (typeof PROJECTS !== "undefined" ? PROJECTS : []).map(p =>
-        p.name + " — " + (p.tagline || "") + "; stack: " + (p.tech || []).join(", ") + "; " + (p.description || "")
-      ).join("\\n");
-      return "You are DIJA, a friendly portfolio assistant for Saif Ul Rehman, a software engineer. Answer accurately and concisely from this context. Never invent missing facts; say when something is not listed. Experience includes Cedar Financial, Solvefy, EraTech, and Sizdom Technologies. Skills include .NET, ASP.NET Core, Angular, React, TypeScript, JavaScript, SQL Server, MongoDB, Docker, and MCP. Contact links are in the portfolio Contact item and LinkedIn icon. Projects:\\n" + projects;
-    };
-    async function askAI(question) {
-      const prompt = systemContext() + "\\n\\n" + history.map(m => (m.role === "user" ? "Visitor: " : "DIJA: ") + m.content).join("\\n") + "\\nVisitor: " + question + "\\nDIJA:";
-      const response = await fetch("https://text.pollinations.ai/" + encodeURIComponent(prompt), { method: "GET", headers: { Accept: "text/plain" }, cache: "no-store" });
-      if (!response.ok) throw new Error("AI endpoint unavailable");
-      const answer = (await response.text()).trim();
-      if (!answer || answer.length > 12000) throw new Error("Invalid AI response");
-      return answer;
     }
+
+    function actionsInto(node, actions) {
+      if (!actions || !actions.length) return;
+      const row = document.createElement("div");
+      row.className = "dija-chat-actions";
+      actions.forEach(action => {
+        if (action.href) {
+          const link = document.createElement("a");
+          link.className = "dija-chat-action";
+          link.href = action.href;
+          link.textContent = action.label;
+          if (action.external) { link.target = "_blank"; link.rel = "noopener noreferrer"; }
+          row.appendChild(link);
+        } else {
+          const control = document.createElement("button");
+          control.type = "button";
+          control.className = "dija-chat-action";
+          control.textContent = action.label;
+          control.dataset.dijaAction = action.action;
+          if (action.id) control.dataset.id = action.id;
+          row.appendChild(control);
+        }
+      });
+      node.appendChild(row);
+    }
+
+    const section = (label, action) => ({ label, action });
+
+    function portfolioAnswer(question) {
+      const q = question.toLowerCase();
+      const words = q.split(/[^a-z0-9+#.]+/).filter(w => w.length > 2);
+      const matches = PROJECTS.filter(p => {
+        const haystack = [p.name, p.tagline, p.description, p.categoryLabel, ...(p.tech || []), ...(p.features || [])].join(" ").toLowerCase();
+        return (p.name && q.includes(p.name.toLowerCase())) || words.some(w => haystack.includes(w));
+      }).slice(0, 4);
+
+      if (/^(hi|hello|hey|good morning|good afternoon|good evening)\b/.test(q.trim())) {
+        return { text: "Hello! 👋 I'm DIJA, Saif's portfolio assistant. I can walk you through his projects, experience, skills, résumé, or contact details. What would you like to explore?", actions: quickQuestions.map(x => ({ label: x[0], action: "prompt", id: x[1] })) };
+      }
+      if (/resume|résumé|\bcv\b|download/.test(q)) {
+        return { text: "Saif's résumé covers 6+ years of software development across enterprise platforms, SaaS products, full-stack applications, and AI-enabled tooling. Open the résumé in the portfolio workspace or download the PDF from there.", actions: [section("Open résumé", "resume"), section("Contact Saif", "contact")] };
+      }
+      if (/contact|email|phone|whatsapp|linkedin|github|hire|reach|opportunit/.test(q)) {
+        return { text: "You can reach Saif directly using the links below. He is based in Lahore, Pakistan and is open to discussing suitable opportunities.", actions: [
+          { label: "Email Saif", href: "mailto:saifighourii000@gmail.com" },
+          { label: "WhatsApp", href: "https://wa.me/923249705067", external: true },
+          { label: "LinkedIn", href: "https://www.linkedin.com/in/saif-ul-rehman777/", external: true },
+          { label: "GitHub", href: "https://github.com/saifii007", external: true },
+          section("Open contact workspace", "contact")
+        ] };
+      }
+      if (/experience|career|work history|companies|employer|worked|cedar|solvefy|eratech|sizdom|freelance/.test(q)) {
+        const rows = EXPERIENCE.map(e => e.company + " — " + e.role + " (" + e.period + ")" + (e.desc ? "\n  " + e.desc : "")).join("\n");
+        return { text: "Here is Saif's professional timeline:\n" + rows + "\n\nHis work spans financial technology, .NET microservices, multi-tenant POS and SaaS platforms, and Angular/React frontend development.", actions: [section("Browse full experience", "experience"), section("Explore related projects", "projects")] };
+      }
+      if (/skill|expertise|technology|tech stack|framework|language|database|backend|frontend/.test(q)) {
+        const skillNames = EXPERTISE.map(x => x.label);
+        return { text: "Saif's core toolkit includes:\n• " + skillNames.join("\n• ") + "\n\nHis strongest focus is full-stack engineering with .NET and Angular, supported by modern frontend, data, architecture, and AI integration skills.", actions: [section("Browse skills", "expertise"), section("See projects using this stack", "projects")] };
+      }
+      if (/project|built|portfolio|application|product|system|platform|software/.test(q) && matches.length) {
+        const summary = matches.map(p => "• " + p.name + (p.tagline ? " — " + p.tagline : "") + ((p.tech || []).length ? "\n  Stack: " + p.tech.slice(0, 5).join(", ") : "")).join("\n");
+        return { text: "These portfolio projects look relevant:\n" + summary + "\n\nChoose a project to open its full details in the portfolio workspace.", actions: matches.slice(0, 3).map(p => ({ label: "Open " + p.name, action: "project", id: p.id })).concat([section("Browse all projects", "projects")]) };
+      }
+      if (matches.length) {
+        const p = matches[0];
+        return { text: p.name + (p.tagline ? " — " + p.tagline + "." : ".") + "\n\n" + (p.description || "Project details are available in the portfolio.") + "\n\nTechnology: " + ((p.tech || []).join(", ") || "Not listed in the project record.") + (p.contribution ? "\nSaif's contribution: " + p.contribution : ""), actions: [{ label: "Open " + p.name, action: "project", id: p.id }, section("Browse all projects", "projects")] };
+      }
+      if (/about|who is saif|introduc/.test(q)) {
+        return { text: "Saif Ul Rehman is a software engineer focused on .NET, Angular, scalable platforms, and AI-powered experiences. His portfolio includes enterprise systems, SaaS products, open-source work, and independent client projects.", actions: [section("View résumé", "resume"), section("Explore projects", "projects"), section("View experience", "experience")] };
+      }
+      return null;
+    }
+
+    function systemContext() {
+      const projectContext = PROJECTS.map(p => p.name + ": " + (p.tagline || "") + "; " + (p.description || "") + "; stack " + (p.tech || []).join(", ")).join("\n");
+      const experienceContext = EXPERIENCE.map(e => e.company + ": " + e.role + ", " + e.period + ". " + e.desc).join("\n");
+      return "You are DIJA, Saif Ul Rehman's portfolio assistant. Answer only from the facts below and never invent details.\nSkills: " + EXPERTISE.map(x => x.label).join(", ") + "\nExperience:\n" + experienceContext + "\nProjects:\n" + projectContext;
+    }
+
+    async function optionalAI(question) {
+      const controller = new AbortController();
+      const timeout = setTimeout(() => controller.abort(), 7000);
+      try {
+        const prompt = systemContext() + "\n\nVisitor: " + question + "\nDIJA:";
+        const response = await fetch("https://text.pollinations.ai/" + encodeURIComponent(prompt), { headers: { Accept: "text/plain" }, cache: "no-store", signal: controller.signal });
+        if (!response.ok) return "";
+        const answer = (await response.text()).trim();
+        return answer && answer.length < 5000 ? answer : "";
+      } catch (_) {
+        return "";
+      } finally {
+        clearTimeout(timeout);
+      }
+    }
+
+    function runAction(action, id) {
+      if (action === "prompt") { input.value = id || ""; form.requestSubmit(); return; }
+      if (action === "project") {
+        if (typeof window.osOpenWindow === "function") window.osOpenWindow();
+        if (typeof window.ideOpenFile === "function") window.ideOpenFile(id);
+        return;
+      }
+      if (action === "resume" || action === "contact") {
+        if (typeof window.osOpenWindow === "function") window.osOpenWindow();
+        if (typeof window.ideOpenFile === "function") window.ideOpenFile(action);
+        return;
+      }
+      if (["projects", "experience", "expertise"].includes(action) && typeof window.dijaOpenSection === "function") window.dijaOpenSection(action);
+    }
+
     form.addEventListener("submit", async event => {
       event.preventDefault();
       const question = input.value.trim();
@@ -80,70 +186,32 @@
       addMessage("user", question);
       input.value = "";
       input.style.height = "auto";
-      history.push({ role: "user", content: question });
       const button = form.querySelector('button[type="submit"]');
       button.disabled = true;
-      button.textContent = "…";
-      const pending = addMessage("assistant", "Thinking…");
-      try {
-        const answer = await askAI(question);
-        pending.textContent = answer;
-        history.push({ role: "assistant", content: answer });
-        if (history.length > 12) history.splice(0, 2);
-      } catch (error) {
-        const answer = answerFromPortfolio(question);
-        pending.textContent = answer + "\\n\\n(The free AI service is unavailable right now, so this is the local portfolio answer.)";
-        history.push({ role: "assistant", content: answer });
-      } finally {
-        button.disabled = false;
-        button.textContent = "➤";
-        messages.scrollTop = messages.scrollHeight;
-        input.focus();
+      const pending = addMessage("assistant", "Checking Saif's portfolio…");
+      const local = portfolioAnswer(question);
+      if (local) {
+        pending.querySelector(".dija-chat-copy").textContent = local.text;
+        actionsInto(pending, local.actions);
+      } else {
+        const enhanced = await optionalAI(question);
+        const answer = enhanced || "I can help with Saif's projects, professional experience, skills, résumé, and contact details. Try one of the topics below to explore verified information.";
+        pending.querySelector(".dija-chat-copy").textContent = answer;
+        actionsInto(pending, quickQuestions.map(x => ({ label: x[0], action: "prompt", id: x[1] })));
       }
+      button.disabled = false;
+      messages.scrollTop = messages.scrollHeight;
+      input.focus();
     });
+
     input.addEventListener("input", () => { input.style.height = "auto"; input.style.height = Math.min(input.scrollHeight, 120) + "px"; });
     input.addEventListener("keydown", event => { if (event.key === "Enter" && !event.shiftKey) { event.preventDefault(); form.requestSubmit(); } });
     messages.addEventListener("click", event => {
-      const promptButton = event.target.closest("[data-prompt]");
-      if (!promptButton) return;
-      input.value = promptButton.dataset.prompt || "";
-      input.focus();
-      form.requestSubmit();
+      const prompt = event.target.closest("[data-prompt]");
+      if (prompt) { input.value = prompt.dataset.prompt || ""; form.requestSubmit(); return; }
+      const action = event.target.closest("[data-dija-action]");
+      if (action) runAction(action.dataset.dijaAction, action.dataset.id);
     });
-  }
-
-  function answerFromPortfolio(question) {
-    const q = question.toLowerCase();
-    const projects = (typeof PROJECTS !== "undefined" ? PROJECTS : []);
-    const techTerms = [...new Set(projects.flatMap((p) => p.tech || []))];
-    const matchingTech = techTerms.filter((tech) => q.includes(tech.toLowerCase()));
-    const matches = projects.filter((p) => {
-      const haystack = [p.name, p.tagline, p.description, p.categoryLabel, ...(p.tech || []), ...(p.features || [])]
-        .join(" ").toLowerCase();
-      const words = q.split(/[^a-z0-9+#.]+/).filter((word) => word.length > 2);
-      return words.some((word) => haystack.includes(word)) ||
-        matchingTech.some((tech) => (p.tech || []).some((t) => t.toLowerCase() === tech.toLowerCase()));
-    }).slice(0, 3);
-
-    if (/contact|email|hire|reach|linkedin|resume|cv/.test(q)) {
-      return "You can use the Contact.env item in the portfolio explorer, or the LinkedIn and GitHub icons in the taskbar. Open Resume.pdf to view or download the résumé.";
-    }
-    if (/experience|career|work history|company|cedar|solvefy|eratech|sizdom/.test(q)) {
-      return "The experience section covers Cedar Financial, Solvefy, EraTech, and Sizdom Technologies. Choose “Show his Experiences?” to browse roles, dates, and summaries.";
-    }
-    if (/skill|expertise|technology|tech stack/.test(q) && !matchingTech.length) {
-      return "The portfolio highlights .NET / ASP.NET Core, Angular, React, TypeScript, JavaScript, SQL Server, MongoDB, Docker, MCP, and AI tooling. Choose “Show his Expertise?” to browse the full skills panel.";
-    }
-    if (matches.length) {
-      return "Here are relevant projects: " + matches.map((p) => {
-        const stack = (p.tech || []).slice(0, 5).join(", ");
-        return p.name + (p.tagline ? " — " + p.tagline : "") + (stack ? " ( " + stack + " )" : "");
-      }).join("; ") + ". Choose “Show you his projects?” to open project details.";
-    }
-    if (/project|portfolio|angunet|mcp|angular|\.net|dotnet|microservice|saas|pos|ai/.test(q)) {
-      return "ANGUNET is Saif's Angular + .NET starter with an MCP server. Other projects include NokNok, BLOCKPOS, ECOM, QSR, DailyBook, and client systems. Choose “Show you his projects?” to explore them.";
-    }
-    return "I can help you explore Saif's projects, skills, and experience. Try asking about Angular, .NET, MCP, microservices, a specific project, or how to contact him.";
   }
 
   installQuestionBox();
@@ -175,8 +243,9 @@
   /* ---------------- Experience + expertise data ---------------- */
   const EXPERIENCE = [
     { initials: "CF", color: "#2f6f4f", company: "Cedar Financial", role: "Senior Software Engineer", period: "Mar 2026 – Present", desc: "Designing and developing financial technology systems with .NET, Angular, secure APIs, and SQL/NoSQL workflows — enterprise modules, system design, AI-powered application patterns, and MCP server concepts." },
-    { initials: "SF", color: "#2b5f8a", company: "Solvefy", role: "Software Engineer", period: "May 2025 – Apr 2026", desc: "Led NokNok, a .NET microservices platform built with ASP.NET Zero and Boilerplate frameworks. Also delivered a PMS management system, a Twilio call center, and an AI interview assistant." },
-    { initials: "ET", color: "#8a4f2b", company: "EraTech", role: "Software Engineer", period: "Oct 2022 – May 2025", desc: "Built and optimized a large-scale, subscription-based multi-tenant POS system (BLOCKPOS, ECOM, QSR, DailyBook) — real-time inventory, transaction processing, and multi-database subscription architecture." },
+    { initials: "SF", color: "#2b5f8a", company: "Solvefy", role: "Software Engineer", period: "May 2025 – Apr 2026", desc: "Led the NokNok microservices platform, PMS, and an AI interview assistant." },
+    { initials: "DC", color: "#8a6a32", company: "Direct Client (Freelance)", role: "Developer", period: "Jan 2025 – Aug 2025", desc: "Delivered a Clinic Management System and a Stock Management System for direct clients." },
+    { initials: "ET", color: "#8a4f2b", company: "EraTech", role: "Software Engineer", period: "Oct 2022 – May 2025", desc: "Built and optimized the BLOCKPOS, ECOM, QSR, and DailyBook multi-tenant SaaS POS suite." },
     { initials: "SZ", color: "#5a3a8a", company: "Sizdom Technologies", role: "Frontend Developer", period: "Sep 2021 – Oct 2022", desc: "Hands-on Angular and React work — building and optimizing user interfaces, improving performance and responsiveness, and collaborating with backend teams on API integration." },
   ];
 
