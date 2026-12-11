@@ -32,7 +32,7 @@
 
   <link rel="stylesheet" href="css/os.css?v=20261023-4" />
   <link rel="stylesheet" href="css/immersive-polish.css?v=20261210-1" />
-  <link rel="stylesheet" href="css/3d-universe.css?v=20261211-2" />
+  <link rel="stylesheet" href="css/3d-universe.css?v=20261211-3" />
 </head>
 <body>
   <a class="skip-link" href="#vscodeWindow">Skip to portfolio content</a>
@@ -42,18 +42,10 @@
     <div class="wallpaper" aria-hidden="true"></div>
     <div class="wallpaper-scrim" aria-hidden="true"></div>
 
-    <button type="button" id="universeLaunch" aria-controls="universeExperience" aria-expanded="false"><span class="universe-launch-icon" aria-hidden="true">✦</span> Explore in 3D</button>
-
-    <section id="universeExperience" aria-label="Interactive 3D portfolio universe" hidden>
-      <canvas id="universeCanvas" aria-label="3D solar system. Drag to rotate and select project planets."></canvas>
-      <div class="universe-vignette" aria-hidden="true"></div>
-      <header class="universe-topbar">
-        <div class="universe-brand"><span class="universe-brand-mark" aria-hidden="true">✦</span><div class="universe-brand-copy"><strong>Saif Ul Rehman</strong><span>THE DEVELOPER UNIVERSE</span></div></div>
-        <button type="button" id="universeClose">← Back to desktop</button>
-      </header>
-      <div class="universe-intro"><span class="universe-eyebrow">Interactive portfolio · 3D / WebGL</span><h1>Ideas in<br>orbit.</h1><p>A universe of products, platforms, and experiments. Explore the projects as planets around a living core.</p><p class="universe-hint" id="universeHint">Drag to rotate · Scroll to zoom · Select a planet</p></div>
-      <aside class="universe-project-panel" aria-live="polite"><span class="universe-panel-kicker">Project signal</span><h2 id="universeProjectTitle">Explore the orbit</h2><p id="universeProjectDescription">Select a planet to inspect a project. Drag to rotate the system; scroll to move closer.</p><p id="universeProjectTech">THREE.JS · WEBGL · INTERACTIVE</p><button type="button" id="universeOpenProject" hidden>Open project in portfolio ↗</button></aside>
-      <nav class="universe-project-rail" id="universeProjectList" aria-label="Choose a project"></nav>
+    <section id="universeExperience" class="desktop-universe" aria-label="Interactive 3D portfolio universe">
+      <canvas id="universeCanvas" aria-label="Interactive 3D universe. Drag to rotate galaxies and select project planets."></canvas>
+      <div class="universe-caption" aria-hidden="true"><span>✦</span> Each star is an experience. Planets are the projects built around it.</div>
+      <div class="universe-ai-caption" aria-hidden="true">AI EVENT HORIZON <span>GPT · CLAUDE · GEMINI</span></div>
     </section>
 
     <!-- Boot overlay — plays once per session -->
@@ -375,6 +367,6 @@
   <script src="js/email-config.js?v=20261023-1" defer></script>
   <script src="js/ide.js?v=20261023-4" defer></script>
   <script src="js/dija.js?v=20261023-1" defer></script>
-  <script type="module" src="js/3d-universe.js?v=20261211-2"></script>
+  <script type="module" src="js/3d-universe.js?v=20261211-3"></script>
   </body>
 </html>
