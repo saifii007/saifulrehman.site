@@ -9,7 +9,7 @@ import * as THREE from "https://cdn.jsdelivr.net/npm/three@0.185.0/build/three.m
   const reduced=window.matchMedia("(prefers-reduced-motion: reduce)").matches;
   const clamp=(v,a,b)=>Math.max(a,Math.min(b,v));
   const palette=[0x9c7bff,0x46d9e9,0xff83b8,0x65a7ff,0xffc45d,0x8ce5c5,0xc48cff,0x7cc9ff,0xff9d79,0x9c9cff,0x52dbc1,0xe7a3ff];
-  let renderer,scene,camera,world,stars,clock=new THREE.Clock(),frame=0;
+  let renderer,scene,camera,world,stars,frame=0;\n  const startedAt=performance.now();
   let dragging=false,moved=false,lastX=0,lastY=0,startX=0,startY=0;
   const cameraBase=new THREE.Vector3(0,13,39);
   let targetCameraDistance=41.1,currentCameraDistance=41.1;
@@ -23,7 +23,7 @@ import * as THREE from "https://cdn.jsdelivr.net/npm/three@0.185.0/build/three.m
     g.addColorStop(0,"rgba(255,255,255,1)");g.addColorStop(.08,"rgba(255,239,204,.9)");g.addColorStop(.22,"rgba(255,160,104,.34)");g.addColorStop(.48,"rgba(153,105,255,.12)");g.addColorStop(1,"rgba(60,40,120,0)");
     x.fillStyle=g;x.fillRect(0,0,w,h);
   });
-  function makeStars(){
+  function sprite(texture,tint=0xffffff,opacity=1){\n    const material=new THREE.SpriteMaterial({map:texture,color:tint,transparent:true,opacity,depthWrite:false,blending:THREE.AdditiveBlending});\n    return new THREE.Sprite(material);\n  }\n  function makeStars(){
     const count=12500,positions=new Float32Array(count*3),colors=new Float32Array(count*3),sizes=new Float32Array(count);
     const tones=[new THREE.Color(0xffffff),new THREE.Color(0x9cbcff),new THREE.Color(0x79e7ff),new THREE.Color(0xffc8df),new THREE.Color(0xffd48a),new THREE.Color(0xb6a0ff)];
     for(let i=0;i<count;i++){
@@ -117,7 +117,7 @@ import * as THREE from "https://cdn.jsdelivr.net/npm/three@0.185.0/build/three.m
     if(hit&&hit.object.userData.project){const p=hit.object.userData.project;if(typeof window.ideOpenFile==="function")window.ideOpenFile(p.id);}
   }
   function animate(){
-    frame=requestAnimationFrame(animate);const t=clock.getElapsedTime();
+    frame=requestAnimationFrame(animate);const t=(performance.now()-startedAt)/1000;
     if(!reduced){
       stars.rotation.y+=.000012;
       currentCameraDistance+=(targetCameraDistance-currentCameraDistance)*.12;
