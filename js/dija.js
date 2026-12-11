@@ -103,6 +103,13 @@
     });
     input.addEventListener("input", () => { input.style.height = "auto"; input.style.height = Math.min(input.scrollHeight, 120) + "px"; });
     input.addEventListener("keydown", event => { if (event.key === "Enter" && !event.shiftKey) { event.preventDefault(); form.requestSubmit(); } });
+    messages.addEventListener("click", event => {
+      const promptButton = event.target.closest("[data-prompt]");
+      if (!promptButton) return;
+      input.value = promptButton.dataset.prompt || "";
+      input.focus();
+      form.requestSubmit();
+    });
   }
 
   function answerFromPortfolio(question) {
