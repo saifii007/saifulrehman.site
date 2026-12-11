@@ -179,7 +179,8 @@ import * as THREE from "https://cdn.jsdelivr.net/npm/three@0.185.0/build/three.m
       orbitPlanets.forEach((p,i)=>{const a=p.angle+t*p.speed;p.holder.position.set(Math.cos(a)*p.radius,Math.sin(a*.7)*.22,Math.sin(a)*p.radius);p.holder.children[0].rotation.y+=.0025;});
       blackHoles.forEach((h,i)=>{h.disk.material.uniforms.uTime.value=t;h.group.rotation.y+=i%2?.0012:-.001;h.disk2.rotation.z+=.0018;});
       if(sceneObjects?.sun)sceneObjects.sun.children[0].rotation.y+=.001;
-      if(stars.material.uniforms)stars.material.uniforms.uTime.value=t;
+      const starTimeUniform=stars.material.uniforms?.uTime;
+      if(starTimeUniform)starTimeUniform.value=t;
     }
     renderer.render(scene,camera);
   }
