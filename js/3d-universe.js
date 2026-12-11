@@ -138,12 +138,23 @@ import * as THREE from "https://cdn.jsdelivr.net/npm/three@0.185.0/build/three.m
   canvas.addEventListener("pointermove",e=>{if(!dragging)return;const dx=e.clientX-lastX,dy=e.clientY-lastY;if(Math.abs(e.clientX-startX)+Math.abs(e.clientY-startY)>4)moved=true;world.rotation.y+=dx*.0026;world.rotation.x=clamp(world.rotation.x+dy*.0014,-.48,.35);lastX=e.clientX;lastY=e.clientY;});
   canvas.addEventListener("pointerup",e=>{if(!dragging)return;dragging=false;if(!moved)selectProject(e);});
   canvas.addEventListener("pointercancel",()=>dragging=false);
-  // Listen on the desktop container in capture phase: icon/window overlays can otherwise swallow wheel input.
+  // Scrollable app surfaces keep their own wheel/touch scrolling. Only the empty
+  // desktop/universe background controls camera zoom.
   function zoomBy(delta){
     targetCameraDistance=clamp(targetCameraDistance*Math.exp(delta),18,78);
   }
+  const nativeScrollAreas=[
+    ".dija-alert", ".dija-chat-messages", ".dija-carousel", ".dija-carousel-body",
+    ".dija-panel", ".project-drawer", ".project-drawer-scroll", ".ide-window",
+    ".browser-preview-window", ".resume-viewer", ".start-menu", ".desktop-icon",
+    ".taskbar", "[data-native-scroll]"
+  ].join(",");
   desktop.addEventListener("wheel",e=>{
-    if(!e.target.closest(".desktop-icon,.taskbar,.window,.start-menu")){e.preventDefault();zoomBy(e.deltaY*.00135);}
+    if(e.target.closest(nativeScrollAreas)) return;
+    if(e.target.closest("#universeCanvas,.desktop-universe,.wallpaper,.wallpaper-scrim")){
+      e.preventDefault();
+      zoomBy(e.deltaY*.00135);
+    }
   },{passive:false,capture:true});
   const zoomIn=document.getElementById("universeZoomIn"),zoomOut=document.getElementById("universeZoomOut"),zoomReset=document.getElementById("universeZoomReset");
   zoomIn?.addEventListener("click",()=>zoomBy(-.22));
