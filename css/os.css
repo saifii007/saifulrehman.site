@@ -3434,3 +3434,24 @@ button.win-dot-red:hover {
 .dija-alert{background:rgba(12,10,24,.34)!important;border-color:rgba(196,181,253,.24)!important;backdrop-filter:blur(9px)!important;-webkit-backdrop-filter:blur(9px)!important;box-shadow:0 18px 60px rgba(0,0,0,.24)!important}
 .dija-chat-message.assistant{background:rgba(26,22,42,.30)!important;border-color:rgba(196,181,253,.18)!important}
 .dija-chat-form{background:rgba(8,7,18,.38)!important;border-color:rgba(196,181,253,.2)!important}
+
+
+/* DIJA chat identity + compact conversational welcome and suggested prompts. */
+.dija-alert-controls{align-items:center;gap:10px;padding-bottom:12px;margin-bottom:10px}
+.dija-alert-controls::before{display:none}
+.dija-chat-brand{display:flex;align-items:center;gap:10px;margin-right:auto;min-width:0}
+.dija-chat-brand img{width:38px;height:38px;flex:none;object-fit:cover;object-position:center 28%;border-radius:50%;border:2px solid #a78bfa;box-shadow:0 0 0 3px rgba(139,92,246,.16),0 0 20px rgba(139,92,246,.22)}
+.dija-chat-brand span{display:flex;flex-direction:column;gap:2px}
+.dija-chat-brand strong{color:#f7f4ff;font-size:13px;letter-spacing:.02em}
+.dija-chat-brand small{color:#a9a1bd;font-size:10px}
+.dija-alert-controls .dija-alert-min,.dija-alert-controls .dija-alert-close{order:initial;width:29px;height:29px;border-radius:9px;font-size:17px;background:rgba(255,255,255,.07);color:#d9d2ec}
+.dija-alert-controls .dija-alert-close{background:rgba(255,255,255,.07);color:#fff}
+.dija-intro-message{display:block!important;width:100%;max-width:100%!important;padding:2px 2px 5px!important;border:0!important;border-radius:0!important;background:transparent!important;box-shadow:none!important;color:#e9e5f4!important}
+.dija-intro-message p{margin:0 0 9px;line-height:1.7}
+.dija-intro-message p:first-child{font-size:16px;font-weight:750;color:#fff}
+.dija-intro-message p:last-child{margin-bottom:0;color:#bcb4cf}
+.dija-quick-prompts{display:flex;flex-wrap:wrap;gap:7px;align-self:flex-start;padding:0 0 8px}
+.dija-quick-prompts button{padding:8px 11px;border:1px solid rgba(177,151,255,.3);border-radius:999px;background:rgba(116,81,204,.12);color:#ddd4ff;font:600 11px/1.2 Inter,system-ui,sans-serif;cursor:pointer;transition:background .18s,border-color .18s,transform .18s}
+.dija-quick-prompts button:hover{background:rgba(124,85,232,.28);border-color:rgba(190,166,255,.7);transform:translateY(-1px)}
+.dija-quick-prompts button:focus-visible{outline:2px solid #bba4ff;outline-offset:2px}
+@media(max-width:560px){.dija-chat-brand img{width:34px;height:34px}.dija-quick-prompts{gap:6px}.dija-quick-prompts button{font-size:10px;padding:8px 10px}}
