@@ -132,7 +132,7 @@ import * as THREE from "https://cdn.jsdelivr.net/npm/three@0.185.0/build/three.m
     renderer.render(scene,camera);
   }
   try{sceneObjects=init();const ro=new ResizeObserver(resize);ro.observe(desktop);animate();}catch(error){console.error("Cinematic universe failed to initialize",error);canvas.style.display="none";}
-  canvas.addEventListener("pointerdown",e=>{dragging=true;moved=false;lastX=startX=e.clientX;lastY=startY=e.clientY;canvas.setPointerCapture(e.pointerId);});
+  const welcomeExplore=document.getElementById("welcomeExplore");\n  welcomeExplore?.addEventListener("click",()=>{const intro=document.getElementById("desktopWelcome");intro?.classList.add("is-dismissed");window.setTimeout(()=>intro?.remove(),380);});\n    canvas.addEventListener("pointerdown",e=>{dragging=true;moved=false;lastX=startX=e.clientX;lastY=startY=e.clientY;canvas.setPointerCapture(e.pointerId);});
   canvas.addEventListener("pointermove",e=>{if(!dragging)return;const dx=e.clientX-lastX,dy=e.clientY-lastY;if(Math.abs(e.clientX-startX)+Math.abs(e.clientY-startY)>4)moved=true;world.rotation.y+=dx*.0026;world.rotation.x=clamp(world.rotation.x+dy*.0014,-.48,.35);lastX=e.clientX;lastY=e.clientY;});
   canvas.addEventListener("pointerup",e=>{if(!dragging)return;dragging=false;if(!moved)selectProject(e);});
   canvas.addEventListener("pointercancel",()=>dragging=false);
