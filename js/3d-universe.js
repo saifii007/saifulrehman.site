@@ -11,7 +11,8 @@ import * as THREE from "https://cdn.jsdelivr.net/npm/three@0.185.0/build/three.m
   const palette=[0x9c7bff,0x46d9e9,0xff83b8,0x65a7ff,0xffc45d,0x8ce5c5,0xc48cff,0x7cc9ff,0xff9d79,0x9c9cff,0x52dbc1,0xe7a3ff];
   let renderer,scene,camera,world,stars,clock=new THREE.Clock(),frame=0;
   let dragging=false,moved=false,lastX=0,lastY=0,startX=0,startY=0;
-  const cameraBase=new THREE.Vector3(0,13,39);\n  let targetCameraDistance=41.1,currentCameraDistance=41.1;
+  const cameraBase=new THREE.Vector3(0,13,39);
+  let targetCameraDistance=41.1,currentCameraDistance=41.1;
   const orbitPlanets=[],projectMeshes=[],galaxies=[],blackHoles=[];
   const raycaster=new THREE.Raycaster(),pointer=new THREE.Vector2();
 
@@ -175,7 +176,10 @@ import * as THREE from "https://cdn.jsdelivr.net/npm/three@0.185.0/build/three.m
   function animate(){
     frame=requestAnimationFrame(animate);const t=clock.getElapsedTime();
     if(!reduced){
-      stars.rotation.y+=.000012;\n      currentCameraDistance+=(targetCameraDistance-currentCameraDistance)*.12;\n      camera.position.copy(cameraBase).multiplyScalar(currentCameraDistance/41.1);\n      camera.lookAt(0,0,0);
+      stars.rotation.y+=.000012;
+      currentCameraDistance+=(targetCameraDistance-currentCameraDistance)*.12;
+      camera.position.copy(cameraBase).multiplyScalar(currentCameraDistance/41.1);
+      camera.lookAt(0,0,0);
       galaxies.forEach(g=>g.rotation.y+=g.userData.spin);
       orbitPlanets.forEach((p,i)=>{const a=p.angle+t*p.speed;p.holder.position.set(Math.cos(a)*p.radius,Math.sin(a*.7)*.22,Math.sin(a)*p.radius);p.holder.children[0].rotation.y+=.0025;});
       blackHoles.forEach((h,i)=>{h.disk.material.uniforms.uTime.value=t;h.group.rotation.y+=i%2?.0012:-.001;h.disk2.rotation.z+=.0018;});
