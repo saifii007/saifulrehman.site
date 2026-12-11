@@ -121,7 +121,7 @@
         ] };
       }
       if (/experience|career|work history|companies|employer|worked|cedar|solvefy|eratech|sizdom|freelance/.test(q)) {
-        const rows = EXPERIENCE.map(e => e.company + " — " + e.role + " (" + e.period + ")").join("\n");
+        const rows = EXPERIENCE.map(e => e.company + " — " + e.role + " (" + e.period + ")" + (e.desc ? "\n  " + e.desc : "")).join("\n");
         return { text: "Here is Saif's professional timeline:\n" + rows + "\n\nHis work spans financial technology, .NET microservices, multi-tenant POS and SaaS platforms, and Angular/React frontend development.", actions: [section("Browse full experience", "experience"), section("Explore related projects", "projects")] };
       }
       if (/skill|expertise|technology|tech stack|framework|language|database|backend|frontend/.test(q)) {
@@ -243,8 +243,9 @@
   /* ---------------- Experience + expertise data ---------------- */
   const EXPERIENCE = [
     { initials: "CF", color: "#2f6f4f", company: "Cedar Financial", role: "Senior Software Engineer", period: "Mar 2026 – Present", desc: "Designing and developing financial technology systems with .NET, Angular, secure APIs, and SQL/NoSQL workflows — enterprise modules, system design, AI-powered application patterns, and MCP server concepts." },
-    { initials: "SF", color: "#2b5f8a", company: "Solvefy", role: "Software Engineer", period: "May 2025 – Apr 2026", desc: "Led NokNok, a .NET microservices platform built with ASP.NET Zero and Boilerplate frameworks. Also delivered a PMS management system, a Twilio call center, and an AI interview assistant." },
-    { initials: "ET", color: "#8a4f2b", company: "EraTech", role: "Software Engineer", period: "Oct 2022 – May 2025", desc: "Built and optimized a large-scale, subscription-based multi-tenant POS system (BLOCKPOS, ECOM, QSR, DailyBook) — real-time inventory, transaction processing, and multi-database subscription architecture." },
+    { initials: "SF", color: "#2b5f8a", company: "Solvefy", role: "Software Engineer", period: "May 2025 – Apr 2026", desc: "Led the NokNok microservices platform, PMS, and an AI interview assistant." },
+    { initials: "DC", color: "#8a6a32", company: "Direct Client (Freelance)", role: "Developer", period: "Jan 2025 – Aug 2025", desc: "Delivered a Clinic Management System and a Stock Management System for direct clients." },
+    { initials: "ET", color: "#8a4f2b", company: "EraTech", role: "Software Engineer", period: "Oct 2022 – May 2025", desc: "Built and optimized the BLOCKPOS, ECOM, QSR, and DailyBook multi-tenant SaaS POS suite." },
     { initials: "SZ", color: "#5a3a8a", company: "Sizdom Technologies", role: "Frontend Developer", period: "Sep 2021 – Oct 2022", desc: "Hands-on Angular and React work — building and optimizing user interfaces, improving performance and responsiveness, and collaborating with backend teams on API integration." },
   ];
 
