@@ -109,9 +109,6 @@ import * as THREE from "https://cdn.jsdelivr.net/npm/three@0.185.0/build/three.m
     const pink=new THREE.PointLight(0xe47bce,105,90,1.8);pink.position.set(20,-8,-18);scene.add(pink);
     makeStars();
     const sun=makeSolarSystem();
-    makeBlackHole(new THREE.Vector3(17,2,3),"GPT",0xffa45c);
-    makeBlackHole(new THREE.Vector3(-17,-4,4),"CLAUDE",0x9b82ff);
-    makeBlackHole(new THREE.Vector3(1,9,-10),"GEMINI",0x48d9e9);
     return {sun,meteor:addMeteors()};
   }
   let sceneObjects;
@@ -137,8 +134,6 @@ import * as THREE from "https://cdn.jsdelivr.net/npm/three@0.185.0/build/three.m
     renderer.render(scene,camera);
   }
   try{sceneObjects=init();const ro=new ResizeObserver(resize);ro.observe(desktop);animate();}catch(error){console.error("Cinematic universe failed to initialize",error);canvas.style.display="none";}
-  const welcomeExplore=document.getElementById("welcomeExplore");
-  welcomeExplore?.addEventListener("click",()=>{const intro=document.getElementById("desktopWelcome");intro?.classList.add("is-dismissed");window.setTimeout(()=>intro?.remove(),380);});
     canvas.addEventListener("pointerdown",e=>{dragging=true;moved=false;lastX=startX=e.clientX;lastY=startY=e.clientY;canvas.setPointerCapture(e.pointerId);});
   canvas.addEventListener("pointermove",e=>{if(!dragging)return;const dx=e.clientX-lastX,dy=e.clientY-lastY;if(Math.abs(e.clientX-startX)+Math.abs(e.clientY-startY)>4)moved=true;world.rotation.y+=dx*.0026;world.rotation.x=clamp(world.rotation.x+dy*.0014,-.48,.35);lastX=e.clientX;lastY=e.clientY;});
   canvas.addEventListener("pointerup",e=>{if(!dragging)return;dragging=false;if(!moved)selectProject(e);});
