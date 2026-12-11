@@ -30,3 +30,15 @@
 .welcome-portrait{width:100%;height:100%;object-fit:cover;object-position:center 28%;border-radius:50%;border:4px solid rgba(12,9,25,.9)}
 .welcome-portrait-glow{position:absolute;inset:-12px;border:1px solid rgba(174,148,255,.24);border-radius:50%;pointer-events:none}
 @media(max-width:700px){.desktop-welcome{left:14px;top:50%;width:calc(100% - 28px);grid-template-columns:1fr;gap:18px;padding:22px;text-align:center}.welcome-portrait-wrap{grid-row:1;width:124px}.welcome-copy h1{font-size:38px}.welcome-eyebrow{margin-bottom:12px}.welcome-cta{margin-top:18px}}
+
+
+/* DIJA's first assistant bubble is the portfolio introduction — no separate welcome card. */
+.dija-intro-message{width:min(100%,620px);max-width:100%!important;display:grid;grid-template-columns:112px minmax(0,1fr);align-items:center;gap:18px;padding:18px!important;background:linear-gradient(135deg,rgba(36,27,65,.72),rgba(19,17,35,.62))!important;border:1px solid rgba(180,153,255,.25)!important;border-radius:18px!important;box-shadow:0 12px 38px rgba(0,0,0,.18)}
+.dija-intro-portrait{width:112px;height:112px;object-fit:cover;object-position:center 28%;border-radius:50%;border:3px solid rgba(177,145,255,.9);box-shadow:0 0 0 6px rgba(139,92,246,.12),0 0 28px rgba(139,92,246,.25)}
+.dija-intro-copy p{margin:0}
+.dija-intro-eyebrow{font:700 8px/1.5 Inter,system-ui,sans-serif!important;letter-spacing:.16em;color:#bba8ff;margin-bottom:9px!important}
+.dija-intro-copy h1{font:800 clamp(21px,2.1vw,30px)/1.05 Inter,system-ui,sans-serif;letter-spacing:-.045em;color:#faf8ff;margin:0 0 10px}
+.dija-intro-copy h1 span{background:linear-gradient(95deg,#c5a8ff,#f2caff 60%,#8bdcf1);-webkit-background-clip:text;background-clip:text;color:transparent}
+.dija-intro-copy>p:not(.dija-intro-eyebrow){font:600 12px/1.55 Inter,system-ui,sans-serif;color:#e8e1f5}
+.dija-intro-copy .dija-intro-prompt{font-weight:400!important;color:#b8b0c9!important;margin-top:9px!important}
+@media(max-width:560px){.dija-intro-message{grid-template-columns:1fr;text-align:center;justify-items:center;gap:12px}.dija-intro-portrait{width:88px;height:88px}.dija-intro-copy h1{font-size:24px}}
