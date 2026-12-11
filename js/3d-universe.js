@@ -103,7 +103,7 @@ import * as THREE from "https://cdn.jsdelivr.net/npm/three@0.185.0/build/three.m
     const fill=new THREE.PointLight(0x6d8dff,125,95,1.8);fill.position.set(-20,12,18);scene.add(fill);
     const pink=new THREE.PointLight(0xe47bce,105,90,1.8);pink.position.set(20,-8,-18);scene.add(pink);
     makeStars();
-    const sun=makeSolarSystem();    const sun=makeSolarSystem();
+    const sun=makeSolarSystem();
     makeBlackHole(new THREE.Vector3(17,2,3),"GPT",0xffa45c);
     makeBlackHole(new THREE.Vector3(-17,-4,4),"CLAUDE",0x9b82ff);
     makeBlackHole(new THREE.Vector3(1,9,-10),"GEMINI",0x48d9e9);
