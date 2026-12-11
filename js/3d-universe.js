@@ -9,7 +9,8 @@ import * as THREE from "https://cdn.jsdelivr.net/npm/three@0.185.0/build/three.m
   const reduced=window.matchMedia("(prefers-reduced-motion: reduce)").matches;
   const clamp=(v,a,b)=>Math.max(a,Math.min(b,v));
   const palette=[0x9c7bff,0x46d9e9,0xff83b8,0x65a7ff,0xffc45d,0x8ce5c5,0xc48cff,0x7cc9ff,0xff9d79,0x9c9cff,0x52dbc1,0xe7a3ff];
-  let renderer,scene,camera,world,stars,frame=0;\n  const startedAt=performance.now();
+  let renderer,scene,camera,world,stars,frame=0;
+  const startedAt=performance.now();
   let dragging=false,moved=false,lastX=0,lastY=0,startX=0,startY=0;
   const cameraBase=new THREE.Vector3(0,13,39);
   let targetCameraDistance=41.1,currentCameraDistance=41.1;
@@ -23,7 +24,11 @@ import * as THREE from "https://cdn.jsdelivr.net/npm/three@0.185.0/build/three.m
     g.addColorStop(0,"rgba(255,255,255,1)");g.addColorStop(.08,"rgba(255,239,204,.9)");g.addColorStop(.22,"rgba(255,160,104,.34)");g.addColorStop(.48,"rgba(153,105,255,.12)");g.addColorStop(1,"rgba(60,40,120,0)");
     x.fillStyle=g;x.fillRect(0,0,w,h);
   });
-  function sprite(texture,tint=0xffffff,opacity=1){\n    const material=new THREE.SpriteMaterial({map:texture,color:tint,transparent:true,opacity,depthWrite:false,blending:THREE.AdditiveBlending});\n    return new THREE.Sprite(material);\n  }\n  function makeStars(){
+  function sprite(texture,tint=0xffffff,opacity=1){
+    const material=new THREE.SpriteMaterial({map:texture,color:tint,transparent:true,opacity,depthWrite:false,blending:THREE.AdditiveBlending});
+    return new THREE.Sprite(material);
+  }
+  function makeStars(){
     const count=12500,positions=new Float32Array(count*3),colors=new Float32Array(count*3),sizes=new Float32Array(count);
     const tones=[new THREE.Color(0xffffff),new THREE.Color(0x9cbcff),new THREE.Color(0x79e7ff),new THREE.Color(0xffc8df),new THREE.Color(0xffd48a),new THREE.Color(0xb6a0ff)];
     for(let i=0;i<count;i++){
@@ -132,7 +137,9 @@ import * as THREE from "https://cdn.jsdelivr.net/npm/three@0.185.0/build/three.m
     renderer.render(scene,camera);
   }
   try{sceneObjects=init();const ro=new ResizeObserver(resize);ro.observe(desktop);animate();}catch(error){console.error("Cinematic universe failed to initialize",error);canvas.style.display="none";}
-  const welcomeExplore=document.getElementById("welcomeExplore");\n  welcomeExplore?.addEventListener("click",()=>{const intro=document.getElementById("desktopWelcome");intro?.classList.add("is-dismissed");window.setTimeout(()=>intro?.remove(),380);});\n    canvas.addEventListener("pointerdown",e=>{dragging=true;moved=false;lastX=startX=e.clientX;lastY=startY=e.clientY;canvas.setPointerCapture(e.pointerId);});
+  const welcomeExplore=document.getElementById("welcomeExplore");
+  welcomeExplore?.addEventListener("click",()=>{const intro=document.getElementById("desktopWelcome");intro?.classList.add("is-dismissed");window.setTimeout(()=>intro?.remove(),380);});
+    canvas.addEventListener("pointerdown",e=>{dragging=true;moved=false;lastX=startX=e.clientX;lastY=startY=e.clientY;canvas.setPointerCapture(e.pointerId);});
   canvas.addEventListener("pointermove",e=>{if(!dragging)return;const dx=e.clientX-lastX,dy=e.clientY-lastY;if(Math.abs(e.clientX-startX)+Math.abs(e.clientY-startY)>4)moved=true;world.rotation.y+=dx*.0026;world.rotation.x=clamp(world.rotation.x+dy*.0014,-.48,.35);lastX=e.clientX;lastY=e.clientY;});
   canvas.addEventListener("pointerup",e=>{if(!dragging)return;dragging=false;if(!moved)selectProject(e);});
   canvas.addEventListener("pointercancel",()=>dragging=false);
