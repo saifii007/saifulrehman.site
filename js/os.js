@@ -24,7 +24,8 @@
     }
   }
 
-  /* Fullscreen is entered only from the explicit taskbar control below. */\n  /* ---------------- Fullscreen taskbar toggle ---------------- */
+  /* Fullscreen is entered only from the explicit taskbar control below. */
+  /* ---------------- Fullscreen taskbar toggle ---------------- */
   const trayFullscreen = document.getElementById("trayFullscreen");
   const fsExpandIcon = trayFullscreen ? trayFullscreen.querySelector(".tray-fs-expand") : null;
   const fsCompressIcon = trayFullscreen ? trayFullscreen.querySelector(".tray-fs-compress") : null;
