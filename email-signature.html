@@ -1,0 +1,112 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Saiful Rehman — Gmail Signature</title>
+<style>
+  :root { color-scheme: light; }
+  body { margin:0; padding:28px 16px; background:#f3f5f8; color:#243247; font-family:Arial,Helvetica,sans-serif; }
+  main { max-width:760px; margin:auto; }
+  h1 { font-size:22px; margin:0 0 8px; }
+  p { color:#566477; line-height:1.5; }
+  .panel { background:#fff; border:1px solid #e0e6ed; border-radius:12px; padding:22px; box-shadow:0 4px 16px #182a3b0d; }
+  .signature { border-left:4px solid #17365d; padding:4px 0 4px 18px; max-width:620px; }
+  .name { font-size:20px; font-weight:700; letter-spacing:1px; color:#17365d; }
+  .role { margin-top:4px; color:#526174; font-size:13px; }
+  .rule { width:54px; height:2px; background:#c49a45; margin:13px 0; }
+  .details { font-size:13px; line-height:1.9; color:#34445a; }
+  a { color:#1769aa; text-decoration:none; }
+  .social { margin-top:12px; font-size:13px; }
+  .social a { display:inline-block; margin:0 14px 0 0; font-weight:700; }
+  .note { font-size:12px; color:#66758a; }
+  button { background:#17365d; color:white; border:0; border-radius:7px; padding:11px 16px; font-weight:700; cursor:pointer; margin:8px 8px 0 0; }
+  button.secondary { background:#e8edf3; color:#243247; }
+  #status { font-size:13px; color:#176b43; min-height:20px; }
+  .instructions { margin-top:18px; }
+  ol { color:#435168; line-height:1.7; padding-left:20px; }
+  @media print { body{background:white;padding:0}.panel{box-shadow:none;border:0} .instructions,.actions,h1,p.intro{display:none!important} }
+</style>
+</head>
+<body>
+<main>
+  <h1>Saiful Rehman — Gmail Signature</h1>
+  <p class="intro">Your business-style signature, ready to copy into Gmail. The signature below uses live text and clickable profile links.</p>
+  <section class="panel">
+    <div id="signature" class="signature">
+      <div class="name">SAIF UL REHMAN</div>
+      <div class="role">Senior Software Engineer&nbsp; | &nbsp;Founder, ANGUNET</div>
+      <div class="rule"></div>
+      <div class="details">
+        <div><strong>Email:</strong> <a href="mailto:saifighourii000@gmail.com">saifighourii000@gmail.com</a></div>
+        <div><strong>Phone:</strong> <a href="tel:+923249705067">+92 324 9705067</a></div>
+        <div><strong>Web:</strong> <a href="https://saifii007.github.io/saifulrehman.site/index.html">saifii007.github.io/saifulrehman.site</a></div>
+        <div><strong>Contact:</strong> <a href="https://blinq.me/Qk9MZgSFkcHv">Digital Business Card</a></div>
+      </div>
+      <div class="social">
+        <a href="https://www.linkedin.com/in/saif-ul-rehman777/">in&nbsp; LinkedIn</a>
+        <a href="https://github.com/saifii007">◆&nbsp; GitHub</a>
+      </div>
+      <div class="note" style="margin-top:10px">Building reliable software and thoughtful digital experiences.</div>
+    </div>
+    <div class="actions">
+      <button type="button" id="copy">Copy signature for Gmail</button>
+      <button type="button" class="secondary" id="select">Select signature</button>
+      <button type="button" class="secondary" onclick="window.print()">Print / Save as PDF</button>
+    </div>
+    <div id="status" role="status" aria-live="polite"></div>
+  </section>
+  <section class="instructions">
+    <h2>Install it in Gmail</h2>
+    <ol>
+      <li>Click <strong>Copy signature for Gmail</strong> above.</li>
+      <li>Open Gmail on a computer, then select <strong>Settings → See all settings</strong>.</li>
+      <li>Under <strong>General → Signature</strong>, click <strong>Create new</strong>.</li>
+      <li>Click inside the signature editor and paste (Ctrl+V or Cmd+V).</li>
+      <li>Under <strong>Signature defaults</strong>, choose this signature for new emails and replies/forwards.</li>
+      <li>Scroll down and click <strong>Save Changes</strong>.</li>
+    </ol>
+    <p class="note">Tip: Send a test email to yourself. Some email apps may display signature formatting differently. The contact and social items remain clickable.</p>
+  </section>
+</main>
+<script>
+const sig = document.getElementById('signature');
+const status = document.getElementById('status');
+document.getElementById('copy').addEventListener('click', async () => {
+  try {
+    const html = sig.innerHTML;
+    const plain = sig.innerText;
+    if (navigator.clipboard && window.ClipboardItem) {
+      await navigator.clipboard.write([new ClipboardItem({
+        'text/html': new Blob([html], {type:'text/html'}),
+        'text/plain': new Blob([plain], {type:'text/plain'})
+      })]);
+      status.textContent = 'Signature copied. Paste it into Gmail’s signature editor.';
+    } else {
+      const range = document.createRange();
+      range.selectNodeContents(sig);
+      const selection = window.getSelection();
+      selection.removeAllRanges();
+      selection.addRange(range);
+      status.textContent = 'Signature selected. Press Ctrl+C (or Cmd+C), then paste into Gmail.';
+    }
+  } catch (e) {
+    const range = document.createRange();
+    range.selectNodeContents(sig);
+    const selection = window.getSelection();
+    selection.removeAllRanges();
+    selection.addRange(range);
+    status.textContent = 'Signature selected. Press Ctrl+C (or Cmd+C), then paste into Gmail.';
+  }
+});
+document.getElementById('select').addEventListener('click', () => {
+  const range = document.createRange();
+  range.selectNodeContents(sig);
+  const selection = window.getSelection();
+  selection.removeAllRanges();
+  selection.addRange(range);
+  status.textContent = 'Signature selected. Press Ctrl+C (or Cmd+C), then paste into Gmail.';
+});
+</script>
+</body>
+</html>
